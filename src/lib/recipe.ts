@@ -1,5 +1,6 @@
 // Turns a post (caption, hashtags, transcript) into a structured recipe, then
 // into a Cooking-for-Engineers table, with two DeepSeek calls via OpenRouter.
+import { languageName } from './i18n'
 import { chat } from './openrouter'
 import type { Platform, Post } from './treg'
 
@@ -65,7 +66,7 @@ Answer with one JSON object and nothing else:
   "tips": [string],            // substitutions, warnings, serving and storage advice from the post; [] if none
   "tags": [string]             // 3-8 lowercase tags: cuisine, course, diet, main ingredient
 }
-Rules: use only what the caption and transcript say. Never invent quantities: leave quantity "" when unknown. Write in the language of the caption or title; if they are unclear, write in English. Translate transcript details into that language. If it is not a recipe, give title + summary and empty lists.`
+Rules: use only what the caption and transcript say. Never invent quantities: leave quantity "" when unknown. Write every text field in {LANGUAGE}, translating from the caption and transcript when they use another language. If it is not a recipe, give title + summary and empty lists.`
 
 export async function extractRecipe(post: Post, mock: boolean) {
   const user = [
@@ -78,7 +79,7 @@ export async function extractRecipe(post: Post, mock: boolean) {
     .join('\n\n')
   const { text, costUsd } = await chat(
     [
-      { role: 'system', content: EXTRACT_SYSTEM },
+      { role: 'system', content: EXTRACT_SYSTEM.replace('{LANGUAGE}', languageName) },
       { role: 'user', content: user }
     ],
     { json: true, mock, purpose: 'extract' }
@@ -189,7 +190,10 @@ export function recipeAsText(recipe: Extracted) {
 
 export async function engineerTable(recipe: Extracted, mock: boolean) {
   const { text, costUsd } = await chat(
-    [{ role: 'user', content: TABLE_PROMPT.replace('[PASTE RECIPE HERE]', recipeAsText(recipe)) }],
+    [
+      { role: 'system', content: `Write the table in ${languageName}.` },
+      { role: 'user', content: TABLE_PROMPT.replace('[PASTE RECIPE HERE]', recipeAsText(recipe)) }
+    ],
     { mock, purpose: 'table' }
   )
   const markdown = text.replace(/^```\w*\n?|```$/gm, '').trim()

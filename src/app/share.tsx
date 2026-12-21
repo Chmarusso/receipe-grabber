@@ -3,11 +3,12 @@
 // captures it as an image, stores everything, then opens the recipe.
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { Icon } from '../ui/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { captureRef } from 'react-native-view-shot'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { t } from '../lib/i18n'
 import { buildRecipe, STEPS, supportedLinkIn, type Step } from '../lib/pipeline'
 import type { Recipe } from '../lib/recipe'
 import { useSettings } from '../lib/settings'
@@ -94,13 +95,11 @@ export default function Share() {
   if (!url) {
     return (
       <View style={[styles.screen, { paddingTop: insets.top + 40 }]}>
-        <Text style={styles.title}>That link isn’t supported</Text>
-        <Text style={styles.body}>
-          Recipe Grabber reads Instagram reels and posts, YouTube videos and Shorts. Share one from the app, or paste its link.
-        </Text>
+        <Text style={styles.title}>{t.unsupportedTitle}</Text>
+        <Text style={styles.body}>{t.unsupportedBody}</Text>
         {shared ? <Text style={styles.shared} numberOfLines={4}>{shared}</Text> : null}
         <Pressable style={styles.button} onPress={() => router.replace('/')}>
-          <Text style={styles.buttonText}>Back to recipes</Text>
+          <Text style={styles.buttonText}>{t.backToRecipes}</Text>
         </Pressable>
       </View>
     )
@@ -111,10 +110,9 @@ export default function Share() {
       style={styles.screenScroll}
       contentContainerStyle={{ paddingTop: insets.top + 28, paddingBottom: insets.bottom + 40, paddingHorizontal: 20 }}
     >
-      <Text style={styles.title}>{error ? 'Couldn’t make a recipe' : 'Making your recipe'}</Text>
+      <Text style={styles.title}>{error ? t.failed : t.making}</Text>
       <Text style={styles.link} numberOfLines={1}>
         {url.replace(/^https:\/\/(www\.)?/, '')}
-        {mock ? '  ·  mock data' : ''}
       </Text>
 
       <View style={styles.steps}>
@@ -128,11 +126,11 @@ export default function Share() {
                 {isActive ? (
                   <ActivityIndicator size="small" color={colors.secondary} />
                 ) : isDone ? (
-                  <SymbolView name="checkmark.circle.fill" size={19} tintColor={colors.done} />
+                  <Icon name="checkmark.circle.fill" size={19} tintColor={colors.done} />
                 ) : failed ? (
-                  <SymbolView name="exclamationmark.circle.fill" size={19} tintColor={colors.danger} />
+                  <Icon name="exclamationmark.circle.fill" size={19} tintColor={colors.danger} />
                 ) : (
-                  <SymbolView name="circle" size={19} tintColor={colors.tertiary} />
+                  <Icon name="circle" size={19} tintColor={colors.tertiary} />
                 )}
               </View>
               <Text style={[styles.stepLabel, (isDone || isActive) && styles.stepLabelOn]}>{label}</Text>
@@ -146,10 +144,10 @@ export default function Share() {
           <Text style={styles.errorText}>{error}</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable style={styles.button} onPress={retry}>
-              <Text style={styles.buttonText}>Try again</Text>
+              <Text style={styles.buttonText}>{t.tryAgain}</Text>
             </Pressable>
             <Pressable style={[styles.button, styles.buttonGhost]} onPress={() => router.replace('/')}>
-              <Text style={[styles.buttonText, { color: colors.label }]}>Back to recipes</Text>
+              <Text style={[styles.buttonText, { color: colors.label }]}>{t.backToRecipes}</Text>
             </Pressable>
           </View>
         </View>

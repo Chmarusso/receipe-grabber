@@ -1,7 +1,7 @@
 // Mock mode: canned answers in the real providers' shapes (recorded from treg
 // on 2026-12-20: brightdata.instagram-posts and ScrapeCreators' transcript), so
 // the whole flow runs in the simulator without network or spend.
-import { YT_DETAIL, YT_EXTRACTED, YT_TABLE, YT_TRANSCRIPT } from './mock-youtube'
+import { YT_DETAIL, YT_EXTRACTED, YT_EXTRACTED_PL, YT_TABLE, YT_TABLE_PL, YT_TRANSCRIPT } from './mock-youtube'
 import type { TregAnswer } from './treg'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -124,9 +124,10 @@ const TABLE = `| Quantity | Ingredient     | Step / Action                      
 // The prompt says which post it is about: YouTube's recorded Short, else the reel.
 export async function mockModel(purpose: string, prompt: string) {
   await wait(1800)
-  const youtube = /garlic butter sauce|boiled eggs/i.test(prompt)
-  if (purpose === 'table') return { text: youtube ? YT_TABLE : TABLE, costUsd: 0 }
-  return { text: JSON.stringify(youtube ? YT_EXTRACTED : EXTRACTED), costUsd: 0 }
+  const youtube = /garlic butter sauce|boiled eggs|czosnkowo-maślanym/i.test(prompt)
+  const polish = /\bPolish\b/.test(prompt)
+  if (purpose === 'table') return { text: youtube ? (polish ? YT_TABLE_PL : YT_TABLE) : TABLE, costUsd: 0 }
+  return { text: JSON.stringify(youtube ? (polish ? YT_EXTRACTED_PL : YT_EXTRACTED) : EXTRACTED), costUsd: 0 }
 }
 
 export const MOCK_YOUTUBE_URL = 'https://youtube.com/shorts/LKh_RvxtwV8?si=demo'

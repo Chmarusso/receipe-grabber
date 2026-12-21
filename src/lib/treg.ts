@@ -2,6 +2,7 @@
 // agent token. Ported from tether's apps/cli/examples/lib/sources.mjs (its
 // Instagram and YouTube branches), which did the same through the treg CLI.
 import { config } from './config'
+import { t } from './i18n'
 import { mockTreg } from './mock'
 
 export type TregAnswer = { result: any; costMicro: number }
@@ -148,7 +149,7 @@ export type Post = {
 
 export async function fetchPost(rawUrl: string, mock: boolean): Promise<Post> {
   const platform = platformOf(rawUrl)
-  if (!platform) throw new Error('Only Instagram and YouTube links are supported.')
+  if (!platform) throw new Error(t.unsupportedLink)
   const url = canonicalUrl(rawUrl)
   return platform === 'youtube' ? fetchYouTube(url, mock) : fetchInstagram(url, mock)
 }

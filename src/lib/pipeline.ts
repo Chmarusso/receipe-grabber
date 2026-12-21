@@ -1,20 +1,16 @@
 // Shared link → stored recipe. Every call runs on the device: treg for the
 // post, OpenRouter (DeepSeek) for the recipe and its table. The table image is
 // captured by the screen that renders it (see app/share.tsx).
+import { t } from './i18n'
 import { engineerTable, extractRecipe, type Recipe } from './recipe'
 import { newId, saveRecipe, storeCover, storeMockCover } from './storage'
 import { canonicalUrl, fetchPost, platformOf } from './treg'
 
 export type Step = 'post' | 'recipe' | 'table' | 'cover' | 'image' | 'save'
 
-export const STEPS: { key: Step; label: string }[] = [
-  { key: 'post', label: 'Reading the video: caption, tags, transcript' },
-  { key: 'recipe', label: 'Writing the recipe' },
-  { key: 'table', label: 'Building the engineer’s table' },
-  { key: 'cover', label: 'Saving the cover' },
-  { key: 'image', label: 'Drawing the table image' },
-  { key: 'save', label: 'Storing on this phone' }
-]
+export const STEPS: { key: Step; label: string }[] = (['post', 'recipe', 'table', 'cover', 'image', 'save'] as const).map(
+  (key) => ({ key, label: t.steps[key] })
+)
 
 // The first Instagram or YouTube link in whatever the share sheet handed over.
 export function supportedLinkIn(text: string): string | null {
@@ -32,7 +28,7 @@ export async function buildRecipe(
   onStep('post')
   const post = await fetchPost(url, mock)
   if (!post.caption && !post.transcript) {
-    throw new Error('Couldn’t read this video (private, deleted, or the providers are busy). Try again later.')
+    throw new Error(t.unreadable)
   }
 
   onStep('recipe')

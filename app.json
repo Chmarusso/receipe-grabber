@@ -23,12 +23,36 @@
     "plugins": [
       "expo-router",
       "expo-image",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/plain"
+            ]
+          }
+        }
+      ],
       "./plugins/share-extension",
-      "expo-asset"
+      "./plugins/android-colors",
+      "expo-asset",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "pl"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "android": {
+      "package": "com.recipegrabber.app",
+      "versionCode": 1
     }
   }
 }

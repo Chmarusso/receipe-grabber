@@ -2,6 +2,7 @@
 // action that uses them, which spans their rows on the right.
 import type { ComponentRef, Ref } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { t } from '../lib/i18n'
 import type { TableRow } from '../lib/recipe'
 import { colors, hairline, radius } from './theme'
 
@@ -40,10 +41,10 @@ export function EngineerTable({ rows, title, width, ref }: Props) {
       <View style={styles.table}>
         <View style={[styles.row, styles.headRow]}>
           <View style={[styles.left, styles.itemRow]}>
-            <Text style={[styles.head, styles.qty]}>Qty</Text>
-            <Text style={[styles.head, styles.ingredient]}>Ingredient</Text>
+            <Text style={[styles.head, styles.qty]}>{t.tableHead.qty}</Text>
+            <Text style={[styles.head, styles.ingredient]}>{t.tableHead.ingredient}</Text>
           </View>
-          <Text style={[styles.head, styles.action]}>Step</Text>
+          <Text style={[styles.head, styles.action]}>{t.tableHead.step}</Text>
         </View>
         {blocks.map((block, index) =>
           block.kind === 'section' ? (
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: 'row' },
   itemDivider: { borderTopWidth: hairline, borderTopColor: colors.separator },
   cell: { fontSize: 13, color: colors.label, paddingVertical: 7, paddingHorizontal: 10 },
-  qty: { width: 66 },
+  qty: { width: 84 },
   qtyText: { fontWeight: '600', fontVariant: ['tabular-nums'] },
   ingredient: { flex: 1 },
   action: { flex: 40 },

@@ -49,11 +49,12 @@ final class ShareViewController: UIViewController {
       extensionContext?.completeRequest(returningItems: nil)
       return
     }
+    let polish = Locale.preferredLanguages.first?.hasPrefix("pl") == true
     let alert = UIAlertController(
-      title: "Couldn't open Recipe Grabber",
+      title: polish ? "Nie udało się otworzyć Recipe Grabber" : "Couldn't open Recipe Grabber",
       message: shared.isEmpty
-        ? "There was nothing to read: share a reel link."
-        : "Open Recipe Grabber and try sharing again.",
+        ? (polish ? "Nie ma czego przeczytać: udostępnij link do filmu." : "There was nothing to read: share a video link.")
+        : (polish ? "Otwórz Recipe Grabber i udostępnij jeszcze raz." : "Open Recipe Grabber and try sharing again."),
       preferredStyle: .alert
     )
     alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in

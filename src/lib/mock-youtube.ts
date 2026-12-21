@@ -160,3 +160,113 @@ export const YT_EXTRACTED = {
 }
 
 export const YT_TABLE = "| Quantity | Ingredient                | Step / Action                          |\n|----------|---------------------------|----------------------------------------|\n|          |                           | **Eggs**                               |\n| 4        | eggs                      | boil, cool, peel                       |\n|          |                           | **Spicy garlic butter**                |\n| 4 tbsp   | butter                    | melt over medium heat                  |\n| 2 tsp    | minced garlic             | add, stir                              |\n| 1 tbsp   | chili garlic sauce        |                                        |\n| ½ tsp    | smoked paprika            | stir in                                |\n| ½ tsp    | garlic parsley seasoning  |                                        |\n| ¼ tsp    | cayenne pepper            |                                        |\n| 1 tsp    | honey (optional)          |                                        |\n| 1        | lemon, juiced             | add, bring to a simmer                 |\n|          |                           | **Serve**                              |\n|          |                           | spoon sauce over eggs, more lemon      |\n|          | pickled onions            | top                                    |"
+
+// The same answers when the app runs in Polish (the prompts ask for Polish).
+export const YT_EXTRACTED_PL = {
+  "isRecipe": true,
+  "title": "Jajka z pikantnym sosem czosnkowo-maślanym",
+  "summary": "Jajka na twardo polane pikantnym sosem z masła i czosnku z cytryną, gotowym w minutę, z marynowaną cebulą.",
+  "servings": "2",
+  "totalTime": "15 min",
+  "ingredients": [
+    {
+      "quantity": "4",
+      "item": "jajka",
+      "note": "ugotowane na twardo i obrane",
+      "group": "Jajka"
+    },
+    {
+      "quantity": "4 łyżki",
+      "item": "masło",
+      "note": "",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "2 łyżeczki",
+      "item": "czosnek",
+      "note": "posiekany",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "1 łyżka",
+      "item": "ostry sos chili z czosnkiem",
+      "note": "",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "½ łyżeczki",
+      "item": "wędzona papryka",
+      "note": "",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "½ łyżeczki",
+      "item": "przyprawa czosnkowa z pietruszką",
+      "note": "",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "¼ łyżeczki",
+      "item": "pieprz cayenne",
+      "note": "",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "1 łyżeczka",
+      "item": "miód",
+      "note": "opcjonalnie",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "1",
+      "item": "cytryna",
+      "note": "sok, bez pestek",
+      "group": "Pikantne masło czosnkowe"
+    },
+    {
+      "quantity": "",
+      "item": "marynowana cebula",
+      "note": "do podania",
+      "group": "Do podania"
+    }
+  ],
+  "products": [
+    {
+      "name": "Sos chili z czosnkiem",
+      "kind": "store-bought",
+      "note": "ostra baza sosu"
+    },
+    {
+      "name": "Przyprawa czosnkowa z pietruszką",
+      "kind": "store-bought",
+      "note": "pasuje każda mieszanka czosnku i ziół"
+    },
+    {
+      "name": "Mały rondelek",
+      "kind": "equipment",
+      "note": "do roztopienia i podgrzania sosu"
+    }
+  ],
+  "instructions": [
+    "Ugotuj jajka na twardo, ostudź i obierz; jeśli chcesz, przekrój je na pół.",
+    "Roztop masło w małym rondelku na średnim ogniu.",
+    "Dodaj posiekany czosnek i sos chili z czosnkiem.",
+    "Wmieszaj wędzoną paprykę, przyprawę czosnkową i cayenne; dodaj miód, jeśli go używasz.",
+    "Wyciśnij sok z cytryny (bez pestek) i doprowadź sos do lekkiego wrzenia.",
+    "Polej jajka sosem, skrop je cytryną i połóż na wierzch marynowaną cebulę."
+  ],
+  "tips": [
+    "W filmie nie ma ilości: zacznij od małej szczypty cayenne i spróbuj.",
+    "Ten sam sos pasuje do chleba czosnkowego i steku, jak podpowiada opis filmu.",
+    "Marynowana cebula przełamuje maślany smak; autor nazywa ją wisienką na torcie."
+  ],
+  "tags": [
+    "jajka",
+    "przekąska",
+    "masło czosnkowe",
+    "na ostro",
+    "szybkie"
+  ]
+}
+
+export const YT_TABLE_PL = "| Ilość       | Składnik                | Krok                               |\n|-------------|-------------------------|------------------------------------|\n|             |                         | **Jajka**                          |\n| 4           | jajka                   | ugotuj na twardo, ostudź, obierz   |\n|             |                         | **Pikantne masło czosnkowe**       |\n| 4 łyżki     | masło                   | roztop na średnim ogniu            |\n| 2 łyżeczki  | posiekany czosnek       | dodaj, wymieszaj                   |\n| 1 łyżka     | sos chili z czosnkiem   |                                    |\n| ½ łyżeczki  | wędzona papryka         | wmieszaj                           |\n| ½ łyżeczki  | przyprawa czosnkowa     |                                    |\n| ¼ łyżeczki  | pieprz cayenne          |                                    |\n| 1 łyżeczka  | miód (opcjonalnie)      |                                    |\n| 1           | sok z cytryny           | dodaj, doprowadź do wrzenia        |\n|             |                         | **Podanie**                        |\n|             |                         | polej jajka sosem, skrop cytryną   |\n|             | marynowana cebula       | połóż na wierzch                   |"

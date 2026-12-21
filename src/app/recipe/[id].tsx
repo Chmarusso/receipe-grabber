@@ -3,20 +3,21 @@
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
-import { SymbolView, type SFSymbol } from 'expo-symbols'
+import { Icon, type IconName } from '../../ui/Icon'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Ingredient, Product, Recipe } from '../../lib/recipe'
 import { deleteRecipe, loadRecipe } from '../../lib/storage'
+import { t } from '../../lib/i18n'
 import { platformName } from '../../lib/treg'
 import { EngineerTable } from '../../ui/EngineerTable'
 import { colors, hairline, radius, type } from '../../ui/theme'
 
-const PRODUCT: Record<Product['kind'], { label: string; icon: SFSymbol }> = {
-  equipment: { label: 'Tool', icon: 'frying.pan' },
-  brand: { label: 'Brand', icon: 'tag' },
-  'store-bought': { label: 'Store-bought', icon: 'cart' }
+const PRODUCT: Record<Product['kind'], { label: string; icon: IconName }> = {
+  equipment: { label: t.kinds.equipment, icon: 'frying.pan' },
+  brand: { label: t.kinds.brand, icon: 'tag' },
+  'store-bought': { label: t.kinds['store-bought'], icon: 'cart' }
 }
 
 export default function RecipeScreen() {
@@ -33,9 +34,9 @@ export default function RecipeScreen() {
   if (recipe === null) {
     return (
       <View style={[styles.missing, { paddingTop: insets.top + 80 }]}>
-        <Text style={type.headline}>Recipe not found</Text>
+        <Text style={type.headline}>{t.notFound}</Text>
         <Pressable onPress={() => router.replace('/')}>
-          <Text style={[type.body, { color: colors.accent }]}>Back to recipes</Text>
+          <Text style={[type.body, { color: colors.accent }]}>{t.backToRecipes}</Text>
         </Pressable>
       </View>
     )
@@ -49,10 +50,10 @@ export default function RecipeScreen() {
     : ''
 
   const remove = () =>
-    Alert.alert('Delete recipe?', `“${recipe.title}” and its images will be removed from this phone.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t.deleteTitle, t.deleteBody(recipe.title), [
+      { text: t.cancel, style: 'cancel' },
       {
-        text: 'Delete',
+        text: t.delete,
         style: 'destructive',
         onPress: () => {
           deleteRecipe(recipe.id)
@@ -65,10 +66,10 @@ export default function RecipeScreen() {
     if (recipe.tableImageFile) Sharing.shareAsync(recipe.tableImageFile, { mimeType: 'image/png', UTI: 'public.png' })
   }
 
-  const properties: [SFSymbol, string, string][] = []
-  if (recipe.totalTime) properties.push(['clock', 'Time', recipe.totalTime])
-  if (recipe.servings) properties.push(['person.2', 'Serves', recipe.servings])
-  properties.push(['play.rectangle', 'Source', author ? `${platform} · ${author}` : platform])
+  const properties: [IconName, string, string][] = []
+  if (recipe.totalTime) properties.push(['clock', t.time, recipe.totalTime])
+  if (recipe.servings) properties.push(['person.2', t.serves, recipe.servings])
+  properties.push(['play.rectangle', t.source, author ? `${platform} · ${author}` : platform])
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -83,7 +84,7 @@ export default function RecipeScreen() {
             {properties.map(([icon, label, value]) => (
               <View key={label} style={styles.property}>
                 <View style={styles.propertyLabel}>
-                  <SymbolView name={icon} size={14} tintColor={colors.tertiary} />
+                  <Icon name={icon} size={14} tintColor={colors.tertiary} />
                   <Text style={type.subhead}>{label}</Text>
                 </View>
                 <Text style={[type.body, styles.propertyValue]} numberOfLines={1}>
@@ -95,16 +96,15 @@ export default function RecipeScreen() {
 
           {!recipe.isRecipe ? (
             <View style={styles.notice}>
-              <SymbolView name="info.circle" size={16} tintColor={colors.secondary} />
+              <Icon name="info.circle" size={16} tintColor={colors.secondary} />
               <Text style={[type.subhead, { flex: 1 }]}>
-                This video doesn’t give ingredients or steps (often “recipe in bio”). Its caption and transcript are
-                saved below.
+                {t.notRecipe}
               </Text>
             </View>
           ) : null}
 
           {recipe.ingredients.length ? (
-            <Section title="Ingredients" count={recipe.ingredients.length}>
+            <Section title={t.ingredients} count={recipe.ingredients.length}>
               {groupIngredients(recipe.ingredients).map(([group, items]) => (
                 <View key={group || '_'}>
                   {group ? <Text style={[type.section, styles.group]}>{group}</Text> : null}
@@ -123,10 +123,10 @@ export default function RecipeScreen() {
           ) : null}
 
           {recipe.products.length ? (
-            <Section title="Products & tools" count={recipe.products.length}>
+            <Section title={t.products} count={recipe.products.length}>
               {recipe.products.map((product, i) => (
                 <View key={i} style={[styles.line, styles.lineCenter]}>
-                  <SymbolView name={PRODUCT[product.kind].icon} size={15} tintColor={colors.secondary} style={styles.lineIcon} />
+                  <Icon name={PRODUCT[product.kind].icon} size={15} tintColor={colors.secondary} style={styles.lineIcon} />
                   <View style={{ flex: 1 }}>
                     <Text style={type.body}>{product.name}</Text>
                     {product.note ? <Text style={type.subhead}>{product.note}</Text> : null}
@@ -138,7 +138,7 @@ export default function RecipeScreen() {
           ) : null}
 
           {recipe.instructions.length ? (
-            <Section title="Steps" count={recipe.instructions.length}>
+            <Section title={t.stepsTitle} count={recipe.instructions.length}>
               {recipe.instructions.map((step, i) => (
                 <View key={i} style={styles.step}>
                   <View style={styles.stepBadge}>
@@ -151,10 +151,10 @@ export default function RecipeScreen() {
           ) : null}
 
           {recipe.tips.length ? (
-            <Section title="Tips" count={recipe.tips.length}>
+            <Section title={t.tips} count={recipe.tips.length}>
               {recipe.tips.map((tip, i) => (
                 <View key={i} style={[styles.line, { gap: 10 }]}>
-                  <SymbolView name="lightbulb" size={15} tintColor={colors.secondary} style={styles.lineIcon} />
+                  <Icon name="lightbulb" size={15} tintColor={colors.secondary} style={styles.lineIcon} />
                   <Text style={[type.body, { flex: 1 }]}>{tip}</Text>
                 </View>
               ))}
@@ -162,12 +162,12 @@ export default function RecipeScreen() {
           ) : null}
 
           {recipe.table.length ? (
-            <Section title="Engineer’s table">
+            <Section title={t.table}>
               <EngineerTable rows={recipe.table} />
               {recipe.tableImageFile ? (
                 <Pressable style={({ pressed }) => [styles.primary, pressed && { opacity: 0.8 }]} onPress={shareTable}>
-                  <SymbolView name="square.and.arrow.up" size={15} weight="semibold" tintColor={colors.onAccent} />
-                  <Text style={styles.primaryText}>Share table image</Text>
+                  <Icon name="square.and.arrow.up" size={15} weight="semibold" tintColor={colors.onAccent} />
+                  <Text style={styles.primaryText}>{t.shareTable}</Text>
                 </Pressable>
               ) : null}
             </Section>
@@ -184,25 +184,25 @@ export default function RecipeScreen() {
           ) : null}
 
           <View style={styles.actions}>
-            <ActionRow icon="arrow.up.right.square" label={`Open on ${platform}`} onPress={() => Linking.openURL(recipe.sourceUrl)} />
+            <ActionRow icon="arrow.up.right.square" label={t.openOn(platform)} onPress={() => Linking.openURL(recipe.sourceUrl)} />
             <ActionRow
               icon="text.quote"
-              label="Caption & transcript"
+              label={t.captionTranscript}
               onPress={() => setShowSource((v) => !v)}
               chevron={showSource ? 'chevron.up' : 'chevron.down'}
             />
             {showSource ? (
               <View style={styles.source}>
-                <Text style={[type.section, { marginBottom: 4 }]}>Caption</Text>
+                <Text style={[type.section, { marginBottom: 4 }]}>{t.caption}</Text>
                 <Text style={type.subhead}>{recipe.caption || '—'}</Text>
-                <Text style={[type.section, { marginTop: 14, marginBottom: 4 }]}>Transcript</Text>
+                <Text style={[type.section, { marginTop: 14, marginBottom: 4 }]}>{t.transcript}</Text>
                 <Text style={type.subhead}>{recipe.transcript || '—'}</Text>
               </View>
             ) : null}
-            <ActionRow icon="trash" label="Delete recipe" onPress={remove} destructive />
+            <ActionRow icon="trash" label={t.deleteRecipe} onPress={remove} destructive />
           </View>
           <Text style={styles.footnote}>
-            Saved {new Date(recipe.createdAt).toLocaleDateString()} · ${recipe.costUsd.toFixed(4)}
+            {t.saved(new Date(recipe.createdAt).toLocaleDateString(), recipe.costUsd)}
           </Text>
         </View>
       </ScrollView>
@@ -211,11 +211,11 @@ export default function RecipeScreen() {
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
-          accessibilityLabel="Back"
+          accessibilityLabel={t.back}
           hitSlop={8}
         >
-          <SymbolView name="chevron.left" size={17} weight="semibold" tintColor={colors.accent} />
-          <Text style={styles.backText}>Recipes</Text>
+          <Icon name="chevron.left" size={17} weight="semibold" tintColor={colors.accent} />
+          <Text style={styles.backText}>{t.recipes}</Text>
         </Pressable>
       </View>
     </View>
@@ -241,18 +241,18 @@ function ActionRow({
   destructive,
   chevron = 'chevron.right'
 }: {
-  icon: SFSymbol
+  icon: IconName
   label: string
   onPress: () => void
   destructive?: boolean
-  chevron?: SFSymbol
+  chevron?: IconName
 }) {
   const tint = destructive ? colors.danger : colors.label
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.action, pressed && { opacity: 0.6 }]}>
-      <SymbolView name={icon} size={16} tintColor={tint} />
+      <Icon name={icon} size={16} tintColor={tint} />
       <Text style={[type.body, { flex: 1, color: tint }]}>{label}</Text>
-      {destructive ? null : <SymbolView name={chevron} size={12} weight="semibold" tintColor={colors.tertiary} />}
+      {destructive ? null : <Icon name={chevron} size={12} weight="semibold" tintColor={colors.tertiary} />}
     </Pressable>
   )
 }
@@ -269,7 +269,7 @@ function groupIngredients(ingredients: Ingredient[]): [string, Ingredient[]][] {
 const styles = StyleSheet.create({
   missing: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', gap: 10 },
   page: { paddingHorizontal: 20 },
-  cover: { width: '100%', aspectRatio: 16 / 10, borderRadius: radius.lg, backgroundColor: colors.fill, marginBottom: 20 },
+  cover: { width: '100%', aspectRatio: 16 / 10, borderRadius: radius.lg, marginBottom: 20 },
   title: { marginBottom: 6 },
   summary: { color: colors.secondary },
   properties: {
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: hairline, borderBottomColor: colors.separator },
   lineCenter: { alignItems: 'center', gap: 10 },
   lineIcon: { width: 18, height: 18, marginTop: 2 },
-  qty: { width: 76, fontSize: 15, fontWeight: '600', color: colors.label, fontVariant: ['tabular-nums'] },
+  qty: { width: 96, fontSize: 15, fontWeight: '600', color: colors.label, fontVariant: ['tabular-nums'] },
   qtyEmpty: { color: colors.tertiary, fontWeight: '400' },
   step: { flexDirection: 'row', gap: 12, paddingVertical: 8 },
   stepBadge: {

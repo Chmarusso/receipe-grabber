@@ -1,21 +1,25 @@
 // iOS semantic colors: the app follows light/dark mode with no extra code.
-// Type is the system font (SF Pro); no custom families.
-import { DynamicColorIOS, PlatformColor } from 'react-native'
+// Android reads the same palette from resources (plugins/android-colors).
+// Type is the system font (SF Pro on iOS, Roboto on Android); no custom families.
+import { DynamicColorIOS, Platform, PlatformColor } from 'react-native'
+
+const android = Platform.OS === 'android'
+const system = (ios: string, resource: string) => PlatformColor(android ? `@color/rg_${resource}` : ios)
 
 export const colors = {
-  bg: PlatformColor('systemBackground'),
-  fill: PlatformColor('secondarySystemBackground'),
-  fillStrong: PlatformColor('tertiarySystemFill'),
-  label: PlatformColor('label'),
-  secondary: PlatformColor('secondaryLabel'),
-  tertiary: PlatformColor('tertiaryLabel'),
-  separator: PlatformColor('separator'),
-  border: PlatformColor('opaqueSeparator'),
+  bg: system('systemBackground', 'bg'),
+  fill: system('secondarySystemBackground', 'fill'),
+  fillStrong: system('tertiarySystemFill', 'fill_strong'),
+  label: system('label', 'label'),
+  secondary: system('secondaryLabel', 'secondary'),
+  tertiary: system('tertiaryLabel', 'tertiary'),
+  separator: system('separator', 'separator'),
+  border: system('opaqueSeparator', 'border'),
   // The one accent: primary actions.
-  accent: DynamicColorIOS({ light: '#5E6AD2', dark: '#8A92EA' }),
+  accent: android ? PlatformColor('@color/rg_accent') : DynamicColorIOS({ light: '#5E6AD2', dark: '#8A92EA' }),
   onAccent: '#FFFFFF',
-  done: PlatformColor('systemGreen'),
-  danger: PlatformColor('systemRed')
+  done: system('systemGreen', 'done'),
+  danger: system('systemRed', 'danger')
 }
 
 export const radius = { sm: 6, md: 10, lg: 14 }

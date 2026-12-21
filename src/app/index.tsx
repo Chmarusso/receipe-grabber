@@ -1,10 +1,11 @@
 // Saved recipes, newest first. Also: paste a reel link by hand, and mock mode.
 import { Image } from 'expo-image'
 import { router, useFocusEffect } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { Icon } from '../ui/Icon'
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
 import { FlatList, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { t } from '../lib/i18n'
 import { MOCK_SHARE_URL } from '../lib/mock'
 import { supportedLinkIn } from '../lib/pipeline'
 import type { Recipe } from '../lib/recipe'
@@ -29,7 +30,7 @@ export default function Home() {
   const grab = () => {
     const url = supportedLinkIn(link) || (mock && !link.trim() ? MOCK_SHARE_URL : null)
     if (!url) {
-      setError('Paste an Instagram reel or a YouTube video link.')
+      setError(t.linkError)
       return
     }
     setError('')
@@ -47,21 +48,22 @@ export default function Home() {
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.titleRow}>
-            <Text style={type.largeTitle}>Recipes</Text>
+            <Text style={type.largeTitle}>{t.recipes}</Text>
             <View style={styles.mockRow}>
-              <Text style={type.subhead}>Mock</Text>
+              <Text style={type.subhead}>{t.mock}</Text>
               <Switch
                 value={mock}
                 onValueChange={setMock}
                 trackColor={{ true: colors.accent }}
+                thumbColor="#FFFFFF"
                 style={styles.switch}
-                accessibilityLabel="Use mock data"
+                accessibilityLabel={t.useMock}
               />
             </View>
           </View>
 
           <View style={[styles.field, error ? styles.fieldError : null]}>
-            <SymbolView name="link" size={15} tintColor={colors.tertiary} />
+            <Icon name="link" size={15} tintColor={colors.tertiary} />
             <TextInput
               ref={input}
               value={link}
@@ -69,7 +71,7 @@ export default function Home() {
                 setLink(text)
                 if (error) setError('')
               }}
-              placeholder={mock ? 'Reel link, or empty for the sample' : 'Paste an Instagram or YouTube link'}
+              placeholder={mock ? t.placeholderMock : t.placeholder}
               placeholderTextColor={colors.tertiary}
               autoCapitalize="none"
               autoCorrect={false}
@@ -81,29 +83,29 @@ export default function Home() {
             <Pressable
               onPress={grab}
               style={({ pressed }) => [styles.grab, pressed && { opacity: 0.75 }]}
-              accessibilityLabel="Grab recipe"
+              accessibilityLabel={t.grabLabel}
             >
-              <Text style={styles.grabText}>Grab</Text>
+              <Text style={styles.grabText}>{t.grab}</Text>
             </Pressable>
           </View>
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           {recipes.length ? (
             <Text style={[type.section, styles.sectionLabel]}>
-              {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'}
+              {t.recipeCount(recipes.length)}
             </Text>
           ) : null}
         </View>
       }
       ListEmptyComponent={
         <View style={styles.empty}>
-          <SymbolView name="fork.knife" size={22} tintColor={colors.tertiary} />
-          <Text style={[type.headline, { marginTop: 12 }]}>No recipes yet</Text>
+          <Icon name="fork.knife" size={22} tintColor={colors.tertiary} />
+          <Text style={[type.headline, { marginTop: 12 }]}>{t.emptyTitle}</Text>
           <Text style={[type.subhead, styles.emptyText]}>
-            In Instagram or YouTube, tap Share on a video and choose Recipe Grabber.
+            {t.emptyBody}
           </Text>
           <Pressable onPress={() => input.current?.focus()} style={({ pressed }) => [styles.secondaryButton, pressed && { opacity: 0.7 }]}>
-            <Text style={type.headline}>Paste a link</Text>
+            <Text style={type.headline}>{t.pasteLink}</Text>
           </Pressable>
         </View>
       }
@@ -115,10 +117,10 @@ export default function Home() {
 
 function RecipeRow({ recipe }: { recipe: Recipe }) {
   const meta = recipe.isRecipe
-    ? [recipe.totalTime, recipe.servings && `Serves ${recipe.servings}`, recipe.ingredients.length && `${recipe.ingredients.length} ingredients`]
+    ? [recipe.totalTime, recipe.servings && t.servesCount(recipe.servings), recipe.ingredients.length && t.ingredientCount(recipe.ingredients.length)]
         .filter(Boolean)
         .join(' · ')
-    : 'No full recipe in this post'
+    : t.noFullRecipe
   return (
     <Pressable
       onPress={() => router.push(`/recipe/${recipe.id}`)}
@@ -128,7 +130,7 @@ function RecipeRow({ recipe }: { recipe: Recipe }) {
         <Image source={{ uri: recipe.coverFile }} style={styles.thumb} contentFit="cover" transition={120} />
       ) : (
         <View style={[styles.thumb, styles.thumbEmpty]}>
-          <SymbolView name="photo" size={18} tintColor={colors.tertiary} />
+          <Icon name="photo" size={18} tintColor={colors.tertiary} />
         </View>
       )}
       <View style={styles.rowText}>
@@ -139,7 +141,7 @@ function RecipeRow({ recipe }: { recipe: Recipe }) {
           {meta}
         </Text>
       </View>
-      <SymbolView name="chevron.right" size={13} weight="semibold" tintColor={colors.tertiary} />
+      <Icon name="chevron.right" size={13} weight="semibold" tintColor={colors.tertiary} />
     </Pressable>
   )
 }
@@ -169,8 +171,8 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, fontSize: 13, marginTop: 8 },
   sectionLabel: { marginTop: 28, marginBottom: 6, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 10 },
-  thumb: { width: 52, height: 52, borderRadius: radius.sm + 2, backgroundColor: colors.fill },
-  thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 52, height: 52, borderRadius: radius.sm + 2 },
+  thumbEmpty: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fill },
   rowText: { flex: 1, gap: 2 },
   meta: { fontVariant: ['tabular-nums'] },
   separator: { height: hairline, backgroundColor: colors.separator, marginLeft: 84 },
